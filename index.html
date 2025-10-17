@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roda Nasib Kelas - Permainan Pembelajaran</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .game-area {
+            display: flex;
+            gap: 30px;
+            padding: 30px;
+            align-items: flex-start;
+        }
+
+        .wheel-section {
+            flex: 2;
+            text-align: center;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto 30px;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.3), inset 0 0 20px rgba(255,255,255,0.2);
+            border: 8px solid #2c3e50;
+            transition: transform 2s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+            color: #000;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 5px;
+            text-align: center;
+            word-wrap: break-word;
+            overflow: hidden;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border-radius: 50%;
+            border: 4px solid #2c3e50;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #e74c3c;
+            z-index: 5;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .controls {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .control-section {
+            margin-bottom: 25px;
+        }
+
+        .control-section h3 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+            font-size: 1.2rem;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .spin-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            font-size: 1.2rem;
+            padding: 15px 30px;
+            border-radius: 50px;
+        }
+
+        .students-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .student-item:last-child {
+            border-bottom: none;
+        }
+
+        .remove-btn {
+            background: #e74c3c;
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .scoreboard {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stars {
+            color: #ffd700;
+            font-size: 1.2rem;
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border-radius: 10px;
+            color: #2c3e50;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .question-timer {
+            font-size: 2rem;
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .answer-btn {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #ddd;
+            text-align: left;
+        }
+
+        .answer-btn:hover {
+            background: #e9ecef;
+            border-color: #4facfe;
+        }
+
+        .correct {
+            background: #d4edda !important;
+            border-color: #28a745 !important;
+        }
+
+        .incorrect {
+            background: #f8d7da !important;
+            border-color: #dc3545 !important;
+        }
+
+        .game-status {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .status-waiting {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-spinning {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-question {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .star-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            color: #ffd700;
+            z-index: 2000;
+            animation: starBounce 2s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes starBounce {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .feedback-message {
+            position: fixed;
+            top: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            z-index: 1999;
+            animation: feedbackSlide 3s ease-out forwards;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .feedback-wrong {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        }
+
+        @keyframes feedbackSlide {
+            0% {
+                transform: translateX(-50%) translateY(-100px);
+                opacity: 0;
+            }
+            20% {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+            80% {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-50%) translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        .winner-announcement {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border: 4px solid #ff6b6b;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px auto;
+            max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2), 0 0 20px rgba(255,215,0,0.3);
+            animation: winnerPulse 2s ease-in-out infinite;
+        }
+
+        .winner-content {
+            text-align: center;
+        }
+
+        .winner-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .winner-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .winner-stars {
+            font-size: 2rem;
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes winnerPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 15px 35px rgba(0,0,0,0.2), 0 0 20px rgba(255,215,0,0.3);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 30px rgba(255,215,0,0.5);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.7;
+                transform: scale(1.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎯 RODA CERDIK SAINS TAHUN 6 SK BUKIT CERMIN 🎯</h1>
+            <p>Permainan Pembelajaran Interaktif</p>
+            <p style="font-size: 0.9rem; margin-top: 10px; color: black;">HAK CIPTA : 2025@ZAMBRIE BIN MOHAMMED</p>
+        </header>
+
+        <div class="game-area">
+            <div class="wheel-section">
+                <div class="wheel-container">
+                    <div class="pointer"></div>
+                    <div class="wheel" id="wheel"></div>
+                    <div class="wheel-center"></div>
+                </div>
+                
+                <div class="game-status status-waiting" id="gameStatus">
+                    Sediakan murid dan soalan untuk memulakan permainan
+                </div>
+                
+                <button class="spin-btn" id="spinBtn" disabled>🎲 Putar Roda</button>
+                
+                <div class="winner-announcement" id="winnerBox" style="display: none;">
+                    <div class="winner-content">
+                        <div class="winner-icon">🏆</div>
+                        <div class="winner-text" id="winnerText"></div>
+                        <div class="winner-stars">⭐⭐⭐</div>
+                    </div>
+                </div>
+                
+                <div class="timer" id="gameTimer" style="display: none;">
+                    Masa Permainan: <span id="timeLeft">0:00</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-section">
+                    <h3>👥 Senarai Murid</h3>
+                    <div class="input-group">
+                        <label for="studentName">Nama Murid:</label>
+                        <input type="text" id="studentName" placeholder="Masukkan nama murid" maxlength="20">
+                        <button onclick="addStudent()">Tambah Murid</button>
+                    </div>
+                    <div class="students-list" id="studentsList"></div>
+                    <small>Maksimum: 40 murid</small>
+                </div>
+
+                <div class="control-section">
+                    <h3>📚 Bank Soalan Sains Tahun 6</h3>
+                    <div class="question-info">
+                        <p>✅ 100 soalan sains telah dimuatkan automatik</p>
+                        <div id="questionCount">Soalan: 0</div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>⏰ Tetapan Permainan</h3>
+                    <div class="input-group">
+                        <label for="gameTime">Masa Permainan:</label>
+                        <select id="gameTime">
+                            <option value="60">1 Minit</option>
+                            <option value="180">3 Minit</option>
+                            <option value="300">5 Minit</option>
+                            <option value="600">10 Minit</option>
+                            <option value="1800">30 Minit</option>
+                        </select>
+                    </div>
+                    <button onclick="startGame()" id="startBtn">🚀 Mula Permainan</button>
+                    <button onclick="stopGame()" id="stopBtn" disabled>⏹️ Henti Permainan</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="scoreboard">
+            <h3>🏆 Papan Skor</h3>
+            <div id="scoreboard"></div>
+        </div>
+    </div>
+
+    <!-- Modal Soalan -->
+    <div class="modal" id="questionModal">
+        <div class="modal-content">
+            <div class="question-timer" id="questionTimer">10</div>
+            <h3 id="modalQuestion"></h3>
+            <button class="answer-btn" id="optionA" onclick="selectAnswer('A')"></button>
+            <button class="answer-btn" id="optionB" onclick="selectAnswer('B')"></button>
+            <button class="answer-btn" id="optionC" onclick="selectAnswer('C')"></button>
+        </div>
+    </div>
+
+    <script>
+        let students = [];
+        let questions = [];
+        let scores = {};
+        let gameActive = false;
+        let gameTimeLeft = 0;
+        let gameTimer = null;
+        let questionTimer = null;
+        let currentQuestion = null;
+        let selectedStudent = null;
+        let spinning = false;
+
+        const colors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
+            '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
+            '#F8C471', '#82E0AA', '#F1948A', '#85C1E9', '#D7BDE2'
+        ];
+
+        function addStudent() {
+            const nameInput = document.getElementById('studentName');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('Sila masukkan nama murid');
+                return;
+            }
+            
+            if (students.length >= 40) {
+                alert('Maksimum 40 murid sahaja');
+                return;
+            }
+            
+            if (students.includes(name)) {
+                alert('Nama murid sudah wujud');
+                return;
+            }
+            
+            students.push(name);
+            scores[name] = 0;
+            nameInput.value = '';
+            
+            updateStudentsList();
+            updateWheel();
+            updateScoreboard();
+            checkGameReady();
+        }
+
+        function removeStudent(name) {
+            const index = students.indexOf(name);
+            if (index > -1) {
+                students.splice(index, 1);
+                delete scores[name];
+                updateStudentsList();
+                updateWheel();
+                updateScoreboard();
+                checkGameReady();
+            }
+        }
+
+        function updateStudentsList() {
+            const list = document.getElementById('studentsList');
+            list.innerHTML = students.map(name => `
+                <div class="student-item">
+                    <span>${name}</span>
+                    <button class="remove-btn" onclick="removeStudent('${name}')">Buang</button>
+                </div>
+            `).join('');
+        }
+
+        function updateWheel() {
+            const wheel = document.getElementById('wheel');
+            wheel.innerHTML = '';
+            
+            if (students.length === 0) return;
+            
+            const segmentAngle = 360 / students.length;
+            
+            students.forEach((student, index) => {
+                const segment = document.createElement('div');
+                segment.className = 'wheel-segment';
+                segment.style.background = colors[index % colors.length];
+                segment.style.transform = `rotate(${index * segmentAngle}deg)`;
+                
+                // Potong nama jika terlalu panjang dan sesuaikan saiz font
+                let displayName = student;
+                let fontSize = '14px';
+                
+                if (student.length > 8) {
+                    displayName = student.substring(0, 8) + '...';
+                    fontSize = '12px';
+                } else if (students.length > 20) {
+                    fontSize = '11px';
+                } else if (students.length > 15) {
+                    fontSize = '12px';
+                }
+                
+                segment.style.fontSize = fontSize;
+                segment.textContent = displayName;
+                wheel.appendChild(segment);
+            });
+        }
+
+
+
+        function checkGameReady() {
+            const ready = students.length > 0 && questions.length > 0;
+            const startBtn = document.getElementById('startBtn');
+            const spinBtn = document.getElementById('spinBtn');
+            
+            if (startBtn) startBtn.disabled = !ready || gameActive;
+            if (spinBtn) spinBtn.disabled = !gameActive;
+            
+            if (ready && !gameActive) {
+                document.getElementById('gameStatus').textContent = 'Sedia untuk memulakan permainan!';
+                document.getElementById('gameStatus').className = 'game-status status-waiting';
+            }
+        }
+
+        function startGame() {
+            if (students.length === 0 || questions.length === 0) return;
+            
+            gameActive = true;
+            gameTimeLeft = parseInt(document.getElementById('gameTime').value);
+            
+            // Reset scores
+            students.forEach(student => scores[student] = 0);
+            updateScoreboard();
+            
+            // Start game timer
+            document.getElementById('gameTimer').style.display = 'block';
+            gameTimer = setInterval(updateGameTimer, 1000);
+            
+            // Update UI
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('spinBtn').disabled = false;
+            document.getElementById('winnerBox').style.display = 'none';
+            document.getElementById('gameStatus').textContent = 'Permainan bermula! Klik "Putar Roda" untuk memilih murid';
+            document.getElementById('gameStatus').className = 'game-status status-waiting';
+        }
+
+        function stopGame() {
+            gameActive = false;
+            clearInterval(gameTimer);
+            clearInterval(questionTimer);
+            
+            document.getElementById('gameTimer').style.display = 'none';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('spinBtn').disabled = true;
+            document.getElementById('questionModal').style.display = 'none';
+            
+            showWinner();
+        }
+
+        function updateGameTimer() {
+            gameTimeLeft--;
+            const minutes = Math.floor(gameTimeLeft / 60);
+            const seconds = gameTimeLeft % 60;
+            document.getElementById('timeLeft').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (gameTimeLeft <= 0) {
+                stopGame();
+            }
+        }
+
+        function spinWheel() {
+            if (!gameActive || spinning || students.length === 0) return;
+            
+            spinning = true;
+            document.getElementById('spinBtn').disabled = true;
+            document.getElementById('gameStatus').textContent = 'Roda sedang berputar...';
+            document.getElementById('gameStatus').className = 'game-status status-spinning';
+            
+            const wheel = document.getElementById('wheel');
+            const randomRotation = 1440 + Math.random() * 1440; // 4-8 full rotations
+            wheel.style.transform = `rotate(${randomRotation}deg)`;
+            
+            setTimeout(() => {
+                const segmentAngle = 360 / students.length;
+                const normalizedRotation = randomRotation % 360;
+                const selectedIndex = Math.floor((360 - normalizedRotation + segmentAngle/2) / segmentAngle) % students.length;
+                selectedStudent = students[selectedIndex];
+                
+                spinning = false;
+                showQuestion();
+            }, 2000);
+        }
+
+        function showQuestion() {
+            if (questions.length === 0) return;
+            
+            currentQuestion = questions[Math.floor(Math.random() * questions.length)];
+            
+            document.getElementById('modalQuestion').textContent = `${selectedStudent}: ${currentQuestion.question}`;
+            document.getElementById('optionA').textContent = `A. ${currentQuestion.options.A}`;
+            document.getElementById('optionB').textContent = `B. ${currentQuestion.options.B}`;
+            document.getElementById('optionC').textContent = `C. ${currentQuestion.options.C}`;
+            
+            // Reset button styles
+            ['optionA', 'optionB', 'optionC'].forEach(id => {
+                const btn = document.getElementById(id);
+                btn.className = 'answer-btn';
+                btn.disabled = false;
+            });
+            
+            document.getElementById('questionModal').style.display = 'block';
+            document.getElementById('gameStatus').textContent = `${selectedStudent} sedang menjawab soalan...`;
+            document.getElementById('gameStatus').className = 'game-status status-question';
+            
+            // Start 10-second timer
+            let timeLeft = 10;
+            document.getElementById('questionTimer').textContent = timeLeft;
+            
+            questionTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('questionTimer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(questionTimer);
+                    document.getElementById('questionModal').style.display = 'none';
+                    document.getElementById('spinBtn').disabled = false;
+                    document.getElementById('gameStatus').textContent = 'Masa tamat! Klik "Putar Roda" untuk sambung';
+                    document.getElementById('gameStatus').className = 'game-status status-waiting';
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(answer) {
+            clearInterval(questionTimer);
+            
+            // Disable all buttons
+            ['optionA', 'optionB', 'optionC'].forEach(id => {
+                document.getElementById(id).disabled = true;
+            });
+            
+            const isCorrect = answer === currentQuestion.correct;
+            const selectedBtn = document.getElementById(`option${answer}`);
+            const correctBtn = document.getElementById(`option${currentQuestion.correct}`);
+            
+            if (isCorrect) {
+                selectedBtn.className = 'answer-btn correct';
+                scores[selectedStudent]++;
+                updateScoreboard();
+                
+                // Animasi bintang untuk jawapan betul
+                showStarAnimation();
+                showFeedbackMessage(`🎉 Tahniah ${selectedStudent}! Jawapan betul! 🎉`, false);
+            } else {
+                selectedBtn.className = 'answer-btn incorrect';
+                correctBtn.className = 'answer-btn correct';
+                
+                // Maklumbalas untuk jawapan salah
+                showFeedbackMessage(`😔 ${selectedStudent}, jawapan salah. Jawapan betul: ${currentQuestion.correct}`, true);
+            }
+            
+            setTimeout(() => {
+                document.getElementById('questionModal').style.display = 'none';
+                document.getElementById('spinBtn').disabled = false;
+                document.getElementById('gameStatus').textContent = isCorrect ? 
+                    `${selectedStudent} jawab betul! +1 bintang ⭐` : 
+                    `${selectedStudent} jawab salah. Klik "Putar Roda" untuk sambung`;
+                document.getElementById('gameStatus').className = 'game-status status-waiting';
+            }, 3000);
+        }
+
+        function showStarAnimation() {
+            const star = document.createElement('div');
+            star.className = 'star-animation';
+            star.innerHTML = '⭐';
+            document.body.appendChild(star);
+            
+            setTimeout(() => {
+                document.body.removeChild(star);
+            }, 2000);
+        }
+
+        function showFeedbackMessage(message, isWrong) {
+            const feedback = document.createElement('div');
+            feedback.className = `feedback-message ${isWrong ? 'feedback-wrong' : ''}`;
+            feedback.innerHTML = message;
+            document.body.appendChild(feedback);
+            
+            setTimeout(() => {
+                document.body.removeChild(feedback);
+            }, 3000);
+        }
+
+        function updateScoreboard() {
+            const scoreboard = document.getElementById('scoreboard');
+            const sortedScores = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            
+            scoreboard.innerHTML = sortedScores.map(([name, score]) => `
+                <div class="score-item">
+                    <span>${name}</span>
+                    <span class="stars">${'⭐'.repeat(score)} (${score})</span>
+                </div>
+            `).join('');
+        }
+
+        function showWinner() {
+            const maxScore = Math.max(...Object.values(scores));
+            const winners = Object.entries(scores).filter(([name, score]) => score === maxScore);
+            
+            let message = '';
+            if (winners.length === 1) {
+                message = `Tahniah ${winners[0][0]}!\nAnda pemenang dengan ${maxScore} bintang!`;
+            } else if (winners.length > 1) {
+                const winnerNames = winners.map(([name]) => name).join(', ');
+                message = `Tahniah!\nPemenang bersama: ${winnerNames}\ndengan ${maxScore} bintang!`;
+            } else {
+                message = 'Permainan tamat!\nTiada pemenang kali ini.';
+            }
+            
+            // Show winner box
+            document.getElementById('winnerText').innerHTML = message.replace(/\n/g, '<br>');
+            document.getElementById('winnerBox').style.display = 'block';
+            
+            document.getElementById('gameStatus').textContent = 'Permainan selesai! Lihat pemenang di bawah.';
+            document.getElementById('gameStatus').className = 'game-status status-waiting';
+        }
+
+        // 100 Soalan Sains Tahun 6 - Dimuatkan automatik
+        function loadDefaultQuestions() {
+            const defaultQuestions = [
+                // Bab 1: Dunia Sains
+                { question: "Apakah langkah pertama dalam kaedah saintifik?", options: { A: "Membuat hipotesis", B: "Membuat pemerhatian", C: "Menjalankan eksperimen" }, correct: "B" },
+                { question: "Alat yang digunakan untuk mengukur suhu adalah?", options: { A: "Termometer", B: "Barometer", C: "Higrometer" }, correct: "A" },
+                { question: "Unit asas untuk mengukur jisim adalah?", options: { A: "Liter", B: "Kilogram", C: "Meter" }, correct: "B" },
+                { question: "Apakah fungsi mikroskop?", options: { A: "Mengukur suhu", B: "Melihat objek kecil", C: "Mengukur masa" }, correct: "B" },
+                { question: "Kaedah saintifik membantu kita untuk?", options: { A: "Menyelesaikan masalah secara sistematik", B: "Bermain permainan", C: "Memasak makanan" }, correct: "A" },
+                
+                // Bab 2: Tenaga
+                { question: "Apakah tenaga kinetik?", options: { A: "Tenaga yang tersimpan", B: "Tenaga pergerakan", C: "Tenaga cahaya" }, correct: "B" },
+                { question: "Contoh tenaga keupayaan adalah?", options: { A: "Bola yang menggelinding", B: "Air di dalam tangki", C: "Kereta yang bergerak" }, correct: "B" },
+                { question: "Tenaga tidak boleh?", options: { A: "Dicipta atau dimusnahkan", B: "Bertukar bentuk", C: "Dipindahkan" }, correct: "A" },
+                { question: "Apakah sumber tenaga boleh diperbaharui?", options: { A: "Arang batu", B: "Minyak", C: "Tenaga suria" }, correct: "C" },
+                { question: "Alat yang menukar tenaga kimia kepada tenaga elektrik?", options: { A: "Bateri", B: "Mentol", C: "Motor" }, correct: "A" },
+                
+                // Bab 3: Alam Semula Jadi
+                { question: "Apakah fotosintesis?", options: { A: "Proses tumbuhan membuat makanan", B: "Proses haiwan bernafas", C: "Proses air menguap" }, correct: "A" },
+                { question: "Gas yang diperlukan untuk fotosintesis?", options: { A: "Oksigen", B: "Karbon dioksida", C: "Nitrogen" }, correct: "B" },
+                { question: "Bahagian tumbuhan yang menyerap air?", options: { A: "Daun", B: "Batang", C: "Akar" }, correct: "C" },
+                { question: "Proses penyerbukan memerlukan?", options: { A: "Air", B: "Debunga", C: "Tanah" }, correct: "B" },
+                { question: "Haiwan yang bernafas menggunakan insang?", options: { A: "Burung", B: "Ikan", C: "Mamalia" }, correct: "B" },
+                
+                // Bab 4: Bahan
+                { question: "Keadaan jirim yang mempunyai bentuk dan isi padu tetap?", options: { A: "Pepejal", B: "Cecair", C: "Gas" }, correct: "A" },
+                { question: "Proses perubahan pepejal kepada cecair?", options: { A: "Pembekuan", B: "Peleburan", C: "Penyejatan" }, correct: "B" },
+                { question: "Contoh bahan konduktor?", options: { A: "Kayu", B: "Plastik", C: "Kuprum" }, correct: "C" },
+                { question: "Bahan yang tidak membenarkan cahaya melalui?", options: { A: "Lutsinar", B: "Telus", C: "Legap" }, correct: "C" },
+                { question: "Campuran yang boleh dipisahkan dengan penuras?", options: { A: "Garam dalam air", B: "Pasir dalam air", C: "Gula dalam air" }, correct: "B" },
+                
+                // Bab 5: Teknologi Maklumat dan Komunikasi
+                { question: "Komputer memproses data menggunakan?", options: { A: "Sistem binari", B: "Sistem perpuluhan", C: "Sistem roman" }, correct: "A" },
+                { question: "Alat input komputer?", options: { A: "Monitor", B: "Papan kekunci", C: "Pencetak" }, correct: "B" },
+                { question: "Internet membolehkan kita?", options: { A: "Berkomunikasi jarak jauh", B: "Memasak makanan", C: "Memandu kereta" }, correct: "A" },
+                { question: "Perisian yang digunakan untuk menulis dokumen?", options: { A: "Pelayar web", B: "Pemproses kata", C: "Permainan komputer" }, correct: "B" },
+                { question: "Fungsi utama CPU dalam komputer?", options: { A: "Menyimpan data", B: "Memproses maklumat", C: "Memaparkan imej" }, correct: "B" },
+                
+                // Soalan Tambahan - Sains Am
+                { question: "Planet yang paling dekat dengan Matahari?", options: { A: "Venus", B: "Merkuri", C: "Mars" }, correct: "B" },
+                { question: "Berapa hari Bumi mengambil masa untuk mengelilingi Matahari?", options: { A: "365 hari", B: "30 hari", C: "7 hari" }, correct: "A" },
+                { question: "Satelit semula jadi Bumi?", options: { A: "Matahari", B: "Bulan", C: "Mars" }, correct: "B" },
+                { question: "Proses air bertukar menjadi wap?", options: { A: "Kondensasi", B: "Penyejatan", C: "Pembekuan" }, correct: "B" },
+                { question: "Organ yang memam darah dalam badan?", options: { A: "Paru-paru", B: "Jantung", C: "Hati" }, correct: "B" },
+                
+                // Ekosistem dan Alam Sekitar
+                { question: "Rantai makanan bermula dengan?", options: { A: "Pengeluar", B: "Pengguna primer", C: "Pengguna sekunder" }, correct: "A" },
+                { question: "Haiwan yang memakan tumbuhan sahaja?", options: { A: "Karnivor", B: "Herbivor", C: "Omnivor" }, correct: "B" },
+                { question: "Faktor bukan hidup dalam ekosistem?", options: { A: "Tumbuhan", B: "Haiwan", C: "Cahaya matahari" }, correct: "C" },
+                { question: "Proses kitar air melibatkan?", options: { A: "Penyejatan dan kondensasi", B: "Fotosintesis", C: "Respirasi" }, correct: "A" },
+                { question: "Pencemaran udara disebabkan oleh?", options: { A: "Asap kenderaan", B: "Bunyi bising", C: "Cahaya terang" }, correct: "A" },
+                
+                // Daya dan Gerakan
+                { question: "Daya yang menyebabkan objek jatuh ke bumi?", options: { A: "Daya magnet", B: "Daya graviti", C: "Daya geseran" }, correct: "B" },
+                { question: "Alat yang menggunakan prinsip tuil?", options: { A: "Gunting", B: "Roda", C: "Skru" }, correct: "A" },
+                { question: "Mesin mudah yang digunakan untuk mengangkat beban?", options: { A: "Katrol", B: "Termometer", C: "Kompas" }, correct: "A" },
+                { question: "Daya geseran berguna untuk?", options: { A: "Mempercepatkan gerakan", B: "Memberhentikan gerakan", C: "Mengubah arah" }, correct: "B" },
+                { question: "Unit untuk mengukur daya?", options: { A: "Newton", B: "Kilogram", C: "Meter" }, correct: "A" },
+                
+                // Elektrik dan Magnet
+                { question: "Bahan yang tertarik kepada magnet?", options: { A: "Kayu", B: "Besi", C: "Plastik" }, correct: "B" },
+                { question: "Litar elektrik yang lengkap memerlukan?", options: { A: "Suis terbuka", B: "Suis tertutup", C: "Tiada suis" }, correct: "B" },
+                { question: "Alat yang menggunakan elektromagnet?", options: { A: "Loceng elektrik", B: "Lilin", C: "Cermin" }, correct: "A" },
+                { question: "Kutub magnet yang sama akan?", options: { A: "Menarik", B: "Menolak", C: "Tidak berkesan" }, correct: "B" },
+                { question: "Konduktor elektrik yang baik?", options: { A: "Getah", B: "Tembaga", C: "Kaca" }, correct: "B" },
+                
+                // Bunyi dan Cahaya
+                { question: "Bunyi bergerak melalui?", options: { A: "Ruang hampa", B: "Medium", C: "Cahaya" }, correct: "B" },
+                { question: "Cahaya bergerak dalam garis?", options: { A: "Lurus", B: "Bengkok", C: "Bulat" }, correct: "A" },
+                { question: "Warna cahaya yang terbentuk apabila semua warna bercampur?", options: { A: "Hitam", B: "Putih", C: "Merah" }, correct: "B" },
+                { question: "Alat yang memantulkan cahaya?", options: { A: "Cermin", B: "Kertas", C: "Kain" }, correct: "A" },
+                { question: "Bunyi yang sangat kuat boleh menyebabkan?", options: { A: "Pencemaran bunyi", B: "Cahaya terang", C: "Angin kencang" }, correct: "A" },
+                
+                // Cuaca dan Iklim
+                { question: "Alat untuk mengukur hujan?", options: { A: "Termometer", B: "Tolok hujan", C: "Barometer" }, correct: "B" },
+                { question: "Awan terbentuk melalui proses?", options: { A: "Kondensasi", B: "Penyejatan", C: "Sublimasi" }, correct: "A" },
+                { question: "Angin bertiup dari kawasan?", options: { A: "Tekanan rendah ke tinggi", B: "Tekanan tinggi ke rendah", C: "Suhu panas ke sejuk" }, correct: "B" },
+                { question: "Musim hujan di Malaysia berlaku pada?", options: { A: "Jun-Ogos", B: "Oktober-Mac", C: "April-Mei" }, correct: "B" },
+                { question: "Faktor yang mempengaruhi cuaca?", options: { A: "Suhu dan kelembapan", B: "Warna langit", C: "Bunyi petir" }, correct: "A" },
+                
+                // Kesihatan dan Pemakanan
+                { question: "Vitamin yang diperlukan untuk penglihatan?", options: { A: "Vitamin A", B: "Vitamin B", C: "Vitamin C" }, correct: "A" },
+                { question: "Makanan yang kaya dengan protein?", options: { A: "Nasi", B: "Ikan", C: "Buah-buahan" }, correct: "B" },
+                { question: "Penyakit yang disebabkan kekurangan Vitamin C?", options: { A: "Skurvi", B: "Rabun", C: "Anemia" }, correct: "A" },
+                { question: "Organ yang mencernakan makanan?", options: { A: "Jantung", B: "Perut", C: "Paru-paru" }, correct: "B" },
+                { question: "Air yang selamat untuk diminum mestilah?", options: { A: "Bergas", B: "Berwarna", C: "Bersih dan tidak berbau" }, correct: "C" },
+                
+                // Pertumbuhan dan Perkembangan
+                { question: "Metamorfosis lengkap berlaku pada?", options: { A: "Belalang", B: "Rama-rama", C: "Lipas" }, correct: "B" },
+                { question: "Peringkat pertama dalam kitaran hidup tumbuhan berbunga?", options: { A: "Benih", B: "Anak benih", C: "Pokok dewasa" }, correct: "A" },
+                { question: "Haiwan yang melahirkan anak?", options: { A: "Ikan", B: "Burung", C: "Kucing" }, correct: "C" },
+                { question: "Proses pembiakan pada tumbuhan tanpa biji?", options: { A: "Spora", B: "Benih", C: "Bunga" }, correct: "A" },
+                { question: "Faktor yang mempengaruhi pertumbuhan tumbuhan?", options: { A: "Cahaya dan air", B: "Bunyi", C: "Warna tanah" }, correct: "A" },
+                
+                // Interaksi dengan Alam Sekitar
+                { question: "Cara menjimatkan tenaga elektrik?", options: { A: "Meninggalkan lampu menyala", B: "Mematikan alat elektrik tidak digunakan", C: "Menggunakan lebih banyak alat" }, correct: "B" },
+                { question: "Kesan pembalakan haram?", options: { A: "Hakisan tanah", B: "Udara lebih bersih", C: "Lebih banyak haiwan" }, correct: "A" },
+                { question: "Cara memelihara alam sekitar?", options: { A: "Membuang sampah merata-rata", B: "Mengitar semula", C: "Menebang pokok" }, correct: "B" },
+                { question: "Punca pencemaran air?", options: { A: "Sisa kilang", B: "Air hujan", C: "Oksigen" }, correct: "A" },
+                { question: "Kesan rumah hijau menyebabkan?", options: { A: "Pemanasan global", B: "Penyejukan bumi", C: "Tiada kesan" }, correct: "A" },
+                
+                // Teknologi dalam Kehidupan
+                { question: "Kegunaan satelit komunikasi?", options: { A: "Memasak makanan", B: "Menghantar isyarat", C: "Menyimpan air" }, correct: "B" },
+                { question: "Robot digunakan dalam industri untuk?", options: { A: "Bermain permainan", B: "Kerja berbahaya", C: "Memasak" }, correct: "B" },
+                { question: "Kebaikan penggunaan teknologi hijau?", options: { A: "Mengurangkan pencemaran", B: "Meningkatkan pencemaran", C: "Tiada kesan" }, correct: "A" },
+                { question: "Alat yang menggunakan teknologi GPS?", options: { A: "Radio", B: "Sistem navigasi", C: "Televisyen" }, correct: "B" },
+                { question: "Teknologi nano digunakan dalam?", options: { A: "Ubat-ubatan", B: "Memasak", C: "Bermain" }, correct: "A" },
+                
+                // Soalan Tambahan Lanjutan
+                { question: "Proses tumbuhan mengeluarkan oksigen berlaku pada?", options: { A: "Malam", B: "Siang hari", C: "Setiap masa" }, correct: "B" },
+                { question: "Bahagian mata yang mengawal cahaya masuk?", options: { A: "Pupil", B: "Kornea", C: "Retina" }, correct: "A" },
+                { question: "Logam yang paling ringan?", options: { A: "Besi", B: "Aluminium", C: "Tembaga" }, correct: "B" },
+                { question: "Proses pemisahan campuran menggunakan perbezaan takat didih?", options: { A: "Penapisan", B: "Penyulingan", C: "Pengendapan" }, correct: "B" },
+                { question: "Daya yang membolehkan kapal terbang dalam udara?", options: { A: "Daya angkat", B: "Daya graviti", C: "Daya geseran" }, correct: "A" },
+                { question: "Organ yang menghasilkan insulin?", options: { A: "Hati", B: "Pankreas", C: "Buah pinggang" }, correct: "B" },
+                { question: "Jenis tenaga yang digunakan dalam fotosintesis?", options: { A: "Tenaga kimia", B: "Tenaga cahaya", C: "Tenaga bunyi" }, correct: "B" },
+                { question: "Proses air naik dari akar ke daun?", options: { A: "Transpirasi", B: "Respirasi", C: "Fotosintesis" }, correct: "A" },
+                { question: "Alat untuk mengukur kelajuan angin?", options: { A: "Anemometer", B: "Barometer", C: "Higrometer" }, correct: "A" },
+                { question: "Campuran yang tidak boleh dibezakan komponennya?", options: { A: "Campuran homogen", B: "Campuran heterogen", C: "Campuran kasar" }, correct: "A" },
+                { question: "Proses perubahan wap kepada cecair?", options: { A: "Penyejatan", B: "Kondensasi", C: "Sublimasi" }, correct: "B" },
+                { question: "Haiwan yang mengalami hibernasi?", options: { A: "Beruang", B: "Singa", C: "Gajah" }, correct: "A" },
+                { question: "Bahagian bunga yang menghasilkan debunga?", options: { A: "Putik", B: "Benang sari", C: "Kelopak" }, correct: "B" },
+                { question: "Jenis lensa yang digunakan untuk membetulkan rabun jauh?", options: { A: "Lensa cembung", B: "Lensa cekung", C: "Lensa rata" }, correct: "A" },
+                { question: "Proses penghasilan tenaga dalam sel?", options: { A: "Fotosintesis", B: "Respirasi", C: "Transpirasi" }, correct: "B" },
+                { question: "Alat yang menggunakan prinsip elektromagnet?", options: { A: "Kompas", B: "Motor elektrik", C: "Termometer" }, correct: "B" },
+                { question: "Lapisan atmosfera yang melindungi bumi dari sinaran UV?", options: { A: "Troposfera", B: "Stratosfera", C: "Mesosfera" }, correct: "B" },
+                { question: "Proses pemindahan haba tanpa medium?", options: { A: "Konduksi", B: "Konveksi", C: "Sinaran" }, correct: "C" },
+                { question: "Organ yang bertanggungjawab untuk keseimbangan badan?", options: { A: "Mata", B: "Telinga", C: "Hidung" }, correct: "B" },
+                { question: "Jenis batuan yang terbentuk dari magma?", options: { A: "Batuan igneus", B: "Batuan sedimen", C: "Batuan metamorf" }, correct: "A" },
+                { question: "Proses tumbuhan menyerap air melalui akar?", options: { A: "Osmosis", B: "Difusi", C: "Transpirasi" }, correct: "A" },
+                { question: "Alat yang digunakan untuk mengukur tekanan udara?", options: { A: "Termometer", B: "Barometer", C: "Manometer" }, correct: "B" },
+                { question: "Komponen darah yang membawa oksigen?", options: { A: "Sel darah putih", B: "Sel darah merah", C: "Platelet" }, correct: "B" },
+                { question: "Proses perubahan pepejal terus kepada gas?", options: { A: "Peleburan", B: "Penyejatan", C: "Sublimasi" }, correct: "C" },
+                { question: "Haiwan yang bernafas menggunakan kulit?", options: { A: "Ikan", B: "Katak", C: "Burung" }, correct: "B" },
+                { question: "Jenis mikroorganisma yang menyebabkan penyakit?", options: { A: "Bakteria patogen", B: "Bakteria baik", C: "Virus baik" }, correct: "A" },
+                { question: "Proses pemecahan makanan dalam mulut?", options: { A: "Pencernaan mekanikal", B: "Pencernaan kimia", C: "Penyerapan" }, correct: "A" },
+                { question: "Alat yang menggunakan lensa untuk melihat objek jauh?", options: { A: "Mikroskop", B: "Teleskop", C: "Kanta pembesar" }, correct: "B" },
+                { question: "Proses pembentukan tanah dari batuan?", options: { A: "Luluhawa", B: "Hakisan", C: "Sedimentasi" }, correct: "A" },
+                { question: "Organ yang menghasilkan enzim pencernaan?", options: { A: "Perut", B: "Pankreas", C: "Usus kecil" }, correct: "B" },
+                { question: "Jenis tenaga yang tersimpan dalam makanan?", options: { A: "Tenaga kinetik", B: "Tenaga kimia", C: "Tenaga cahaya" }, correct: "B" }
+            ];
+            
+            // Muatkan soalan ke dalam array
+            questions = [...defaultQuestions];
+            document.getElementById('questionCount').textContent = `Soalan: ${questions.length}`;
+            checkGameReady();
+        }
+
+        // Event listeners - Initialize when page loads
+        window.addEventListener('load', function() {
+            // Spin button
+            const spinBtn = document.getElementById('spinBtn');
+            if (spinBtn) {
+                spinBtn.addEventListener('click', spinWheel);
+            }
+            
+            // Start button
+            const startBtn = document.getElementById('startBtn');
+            if (startBtn) {
+                startBtn.addEventListener('click', function() {
+                    console.log('Start button clicked'); // Debug
+                    startGame();
+                });
+            }
+            
+            // Stop button
+            const stopBtn = document.getElementById('stopBtn');
+            if (stopBtn) {
+                stopBtn.addEventListener('click', stopGame);
+            }
+            
+            // Student name input
+            const studentInput = document.getElementById('studentName');
+            if (studentInput) {
+                studentInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') addStudent();
+                });
+            }
+            
+            // Initialize scoreboard and load default questions
+            updateScoreboard();
+            loadDefaultQuestions(); // Muatkan 100 soalan automatik
+            checkGameReady();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98fc6ea915392203',t:'MTc2MDY2ODgzNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
